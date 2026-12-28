@@ -1,0 +1,17 @@
+# Игнорировать пользовательские папки и файлы
+# Ignore user folders and files
+
+# Папки
+# Folders
+.vs/
+Output/
+
+# Файлы
+# Files
+*.vcxproj.user
+/Game/Resources1.0006/levels
+/Game/Resources1.0006/sounds
+/Game/Resources1.0006/textures
+/Game/ResourcesOGSM2.4.3/levels
+/Game/ResourcesOGSM2.4.3/sounds
+/Game/ResourcesOGSM2.4.3/textures
