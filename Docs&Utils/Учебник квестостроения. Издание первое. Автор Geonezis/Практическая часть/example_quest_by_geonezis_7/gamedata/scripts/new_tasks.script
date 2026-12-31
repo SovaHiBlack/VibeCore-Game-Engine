@@ -1,0 +1,18 @@
+--/Квест Example
+function task_spec()
+local level_name=level.name()
+ if level_name=="zaton" then
+    if has_alife_info("zat_test_quest_begin") and not has_alife_info("zat_test_quest_spawn_items") then     
+       alife():create("zat_example_taynik_1_item",vector():set(248.498016,14.915686,484.567932),1391296,6)
+       alife():create("zat_example_taynik_2_item",vector():set(247.778076,14.872326,484.085999),1390040,6)
+       alife():create("zat_example_taynik_3_item",vector():set(247.055069,14.796996,483.116058),1388814,6)
+	   news_manager.send_tip(db.actor, "Чтобы выполнить тестовое задание необходимо установить все тайники. Подбери рюкзаки оставленные сталкерами", nil, nil, 14000)
+	   db.actor:give_info_portion("zat_test_quest_spawn_items")        	  
+    end
+	if has_alife_info("zat_test_quest_restr_1") and has_alife_info("zat_test_quest_restr_2") and has_alife_info("zat_test_quest_restr_3") and 
+	not has_alife_info("zat_test_quest_complete") then
+	   db.actor:give_info_portion("zat_test_quest_complete")
+	end
+ end
+end
+

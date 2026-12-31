@@ -1,0 +1,12 @@
+[logic] 
+active = sr_idle@start 
+
+[sr_idle@start]
+on_info = {+zat_test_quest_begin -zat_test_quest_rest_main_come =actor_in_zone(zat_test_quest_restrictor_main)} %=give_task(geonezis_zat_test_example_task_1) =give_task(geonezis_zat_test_example_task_2) =give_task(geonezis_zat_test_example_task_3) +zat_test_quest_rest_main_come%
+on_info2 = {+zat_test_quest_rest_main_come} sr_idle@wait
+
+[sr_idle@wait]
+on_info = {+zat_test_quest_all_item_used -zat_test_quest_complete =actor_in_zone(zat_test_quest_restrictor_main)} %+zat_test_quest_complete%
+on_info2 = {+zat_test_quest_complete} sr_idle@nil
+
+[sr_idle@nil] 

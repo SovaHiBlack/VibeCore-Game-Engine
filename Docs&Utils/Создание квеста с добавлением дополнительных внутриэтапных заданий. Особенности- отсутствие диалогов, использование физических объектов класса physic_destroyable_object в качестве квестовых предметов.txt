@@ -1,0 +1,196 @@
+рок
+
+В данном уроке речь пойдет о реализации задания подобного тому что было рассмотрено в предыдущем уроке. В отличие от него теперь добавление внутриэтапных заданий будет завязано не на применение рестрикторов, а на использование физических объектов специального класса. Задание секций этих объектов будет осуществлено также как и в моде SGM (автор GeJorge) Еще одной особенностью будет добавление класса метки объекта (также по аналогии с SGM) что позволит отказаться от применения рестрикторов в определенных моментах. Выдача задания осуществляется при старте игры. Диалогов нет.
+
+Само задание:
+
+ГГ на ПДА приходит сообщение о необходимости обыска трех точек с установленными там объектами. Необходимо выяснить что это за объекты и вернуться в стартовую точку. После этого задание автоматически завершается. Выдача награды не предусмотрена.
+
+Необходимые для редактирования файлы:
+
+1. конфигурационные в (gamedata\configs\gameplay\)
+-info_zaton.xml
+2. конфигурационные в (gamedata\configs\misc\)
+- tm_zaton.ltx
+- quest_items.ltx
+3. конфигурационные в (gamedata\configs\text\rus\)
+- st_quests_zaton.xml
+- ui_st_screen.xml
+4. конфигурационные в (gamedata\configs\models\)
+- dynamic_objects.ltx
+5. конфигурационные в (gamedata\configs\scripts\zaton\)
+- файлы логик рестрикторов и объектов
+6. скриптовый в (gamedata\scripts\)
+- bind_stalker.script
+- new_tasks.script
+7. all.spawn. (gamedata\spawns\)
+- alife_zaton.ltx
+8. физическая модель в (gamedata\meshes\dynamics\box\)
+- konteyner.ogf
+
+Некоторые этапы добавления изменений будут приведены с сокращением, ввиду их схожести с аналогичными в других уроках. Акцент будет сделан на впервые вносимые изменения и аспекты.
+
+Изначально создадим новые классы квестовых предметов.
+
+Класс родительского предмета метка будет соответствовать стандартному квестовому device_pda, но будет иметь визуал "нулевого значения". поэтому при написания квестов и установки тагета в них можно будет воспользоваться именно этим приемом, а не добавлением цели на индивидуальном айди отдельного рестриктора. пропишем в quest_items.ltx секцию
+
+[quest_spot]:device_pda
+$spawn  = "devices\quest_spot"
+visual    = dynamics\scene_objects\part\part_none.ogf
+can_take = false
+
+
+сами добавленные метки имеют следующие секции. как видим они являются потомками родительского класса quest_spot. также указывается айди метки по которому будет прописываться таргет story_id.
+
+[zat_test_stalker_container_1_spot]:quest_spot
+story_id = zat_test_stalker_container_1_spot
+
+[zat_test_stalker_container_2_spot]:quest_spot
+story_id = zat_test_stalker_container_2_spot
+
+[zat_test_stalker_container_3_spot]:quest_spot
+story_id = zat_test_stalker_container_3_spot
+
+
+Новый физический объект используемый нами в квесте объявим в файле dynamic_objects.ltx
+. Он будет иметь свой уникальный класс наследуемый от основного physic_destroyable_object Секции конфигов будут следующими:
+
+[box_quest_item]:physic_destroyable_object
+$spawn                      = "dynamic_objects\box\box_quest_item"
+visual              = dynamics\box\konteyner.ogf
+
+[zat_test_stalker_container_1]:box_quest_item
+custom_data       = scripts\zaton\inventory_boxs\zat_test_stalker_container_1.ltx
+
+[zat_test_stalker_container_2]:box_quest_item
+custom_data       = scripts\zaton\inventory_boxs\zat_test_stalker_container_2.ltx
+
+[zat_test_stalker_container_3]:box_quest_item
+custom_data       = scripts\zaton\inventory_boxs\zat_test_stalker_container_3.ltx
+
+
+В основной секции указывается физическая модель предмета visual. В уникальных секциях указываются секции конфигов custom_data
+
+Логика добавленных предметов будет задаваться в файлах zat_test_stalker_container_....ltx следующим образом:
+
+[logic]
+active = ph_idle@retranslator_take
+
+[ph_idle@retranslator_take]
+nonscript_usable = false
+tips = st_take_the_quest_item
+on_use = ph_idle@retranslator_heavy %+zat_test_quest_item_1_used%
+on_info = {+zat_test_quest_complete} sr_idle@nil
+
+[ph_idle@retranslator_heavy]
+nonscript_usable = false
+tips = st_quest_item_is_used
+on_info = {+zat_test_quest_complete} sr_idle@nil
+
+[sr_idle@nil]
+
+
+- активная секция логики ph_idle@retranslator_take
+- первоначальная активная надпись считывается из секции st_take_the_quest_item
+- при юзании предмета произойдет выдача инфопорции zat_test_quest_item_1_used и переход во вторую секцию логики ph_idle@retranslator_heavy
+- при этом изменяется активная надпись на st_quest_item_is_used
+- при получении инфопорции zat_test_quest_complete логика обнуляется.
+
+Теперь необходимо создать основной рестриктор на обход которого будет завязана основа квеста.
+
+Сам рестриктор создаем в all.spawn по аналоги с предыдущими уроками.
+Логика рестриктора из файла zat_restr_logic_main.ltx имеет следующий вид:
+
+[logic]     
+active = sr_idle@start     
+
+[sr_idle@start]
+on_info = {+zat_test_quest_begin -zat_test_quest_rest_main_come =actor_in_zone(zat_test_quest_restrictor_main)} %=give_task(geonezis_zat_test_example_task_1) =give_task(geonezis_zat_test_example_task_2) =give_task(geonezis_zat_test_example_task_3) +zat_test_quest_rest_main_come%
+on_info2 = {+zat_test_quest_rest_main_come} sr_idle@wait
+
+[sr_idle@wait]
+on_info = {+zat_test_quest_all_item_used -zat_test_quest_complete =actor_in_zone(zat_test_quest_restrictor_main)} %+zat_test_quest_complete%
+on_info2 = {+zat_test_quest_complete} sr_idle@nil
+
+[sr_idle@nil]
+
+разберем ее:
+
+- имеет три секции первая активная, во вторую переходит по совокупности полученных условий при обновлении квеста. - при этом происходит выдача трех подзаданий.
+- для перехода в нулевую секцию необходимо завершение задания.
+
+Выдача задания будет происходит при старте ГГ одновременно с квестами основного сюжета. Для этого добавим инфопоршень выдачи и сам квест в секцию логики [sr_idle] оригинального рестриктор zat_b101_logic.ltx
+
+=give_task(geonezis_zat_test_example_task) +zat_test_quest_begin    
+
+
+Определим сам квест с подзаданиями:
+
+основной квест:
+
+[geonezis_zat_test_example_task]    
+icon = ui_inGame2_Osobiy_zakaz    
+prior = 1    
+storyline = false    
+title = {+zat_test_quest_all_item_used} zat_test_example_title2, {+zat_test_quest_rest_main_come -zat_test_quest_all_item_used} zat_test_example_title1, {-zat_test_quest_rest_main_come} zat_test_example_title0    
+descr = {+zat_test_quest_all_item_used} zat_test_example_text2, {+zat_test_quest_rest_main_come -zat_test_quest_all_item_used} zat_test_example_text1, {-zat_test_quest_rest_main_come} zat_test_example_text0    
+target = {+zat_test_quest_all_item_used} zat_restr_main_id, {+zat_test_quest_rest_main_come -zat_test_quest_all_item_used} nil, {-zat_test_quest_rest_main_come} zat_restr_main_id       
+condlist_0 = {+zat_test_quest_complete} complete    
+on_complete = %=inc_faction_goodwill_to_actor(stalker:50)%
+
+
+внутренние подквесты (приведен только первый, два других по аналогии):
+
+[geonezis_zat_test_example_task_1]
+icon = ui_inGame2_Osobiy_zakaz    
+prior = 1
+storyline = false
+title =  zat_test_example_1_title0    
+descr =  zat_test_example_1_text0    
+target = zat_test_stalker_container_1_spot
+condlist_0 = {+zat_test_quest_item_1_used} complete
+
+
+Особенности:
+- При старте задания необходимо посетить зону основного рестриктора, устанавливается тагет на zat_restr_main_id. В момент посещения активируются подквесты, выдается инфопоршень zat_test_quest_rest_main_come, задание обновляется, его тагет уходит в nil. после юзания всех квестовых айтемов созданных в начале объектов проиходит завершение всех трех подквестов, основной квест обновляется снова. чтобы завершить его необходимо снова посетить точку основного рестриктора.
+
+Скриптовая функция которая отвечает за создание трех основных квестовых предметов и выдачу завершающего основное задание инфопоршня прописывается в файл new_tasks.script, и объявляется в апдейте актора файла bind_stalker.script
+
+new_tasks.task_spec()    
+
+
+сама функция
+
+--/Квест Example
+function task_spec()
+local level_name=level.name()
+  if level_name=="zaton" then
+     if has_alife_info("zat_test_quest_begin") and not has_alife_info("zat_test_quest_spawn_items") then          
+       alife():create("zat_test_stalker_container_1_spot",vector():set(210.996811,15.980440,480.381104),1323235,6)
+       alife():create("zat_test_stalker_container_2_spot",vector():set(267.914307,17.374102,483.001709),1424536,6)
+       alife():create("zat_test_stalker_container_3_spot",vector():set(305.260254,18.979174,532.515625),1484018,287)      
+       news_manager.send_tip(db.actor, "Для начала займи указанную точку", nil, nil, 14000)
+       db.actor:give_info_portion("zat_test_quest_spawn_items")              
+       end
+     if has_alife_info("zat_test_quest_rest_main_come") and not has_alife_info("zat_test_quest_spawn_items_2") then        
+       alife():create("zat_test_stalker_container_1",vector():set(210.996811,15.980440,480.381104),1323235,6)
+       alife():create("zat_test_stalker_container_2",vector():set(267.914307,17.374102,483.001709),1424536,6)
+       alife():create("zat_test_stalker_container_3",vector():set(305.260254,18.979174,532.515625),1484018,287)         
+       news_manager.send_tip(db.actor, "Чтобы выполнить тестовое задание необходимо исследовать все контейнеры.", nil, nil, 14000)
+       db.actor:give_info_portion("zat_test_quest_spawn_items_2")              
+     end
+     if has_alife_info("zat_test_quest_item_1_used") and has_alife_info("zat_test_quest_item_2_used") and has_alife_info("zat_test_quest_item_3_used") and    
+     not has_alife_info("zat_test_quest_all_item_used") then
+     db.actor:give_info_portion("zat_test_quest_all_item_used")
+   end
+  end
+end
+
+описание:
+- первоначально по выдаче задания происходит создания меток дополнительных подквестов.
+- при выдачи самих подквестов происходит создание самих предметов необходимых для их выполнения.
+- при наличии трех инфопорций полученных от юзания всех предметов выдается общий инфопоршень на обновление основного задания.
+
+Все инфопоршни необходимые нам пропишем в файле info_zaton.xml
+Всю текстовую транскрипцию определим в xml-файлах.
+На этом урок завершен.

@@ -1,0 +1,51 @@
+--/ вест:—канеры аномалий
+function task_spec()
+local level_name=level.name()
+ if level_name=="zaton" then
+    if has_alife_info("jup_novikov_quest_zaton_scanner_start") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_1")) and db.actor:object("zat_spec_anomaly_scanner_1") then     
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_1")        	  
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_1") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_2")) then     
+       alife():create("zat_spec_anomaly_scanner_2",vector():set(-304.058,12.450,-159.233),339472,21) 
+	   db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_2")        	  
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_2") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_2")) and db.actor:object("zat_spec_anomaly_scanner_2") then     
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_2")        	  
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_2") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_3")) then     
+       alife():create("zat_spec_anomaly_scanner_3",vector():set(-68.024,1.398,-164.391),807200,235)         
+	   db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_3")        	  
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_3") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_3")) and db.actor:object("zat_spec_anomaly_scanner_3") then     
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_3")        	  
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_3") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_4")) then     
+       alife():create("zat_spec_anomaly_scanner_4",vector():set(10.842,8.966,-394.252),964903,8) 
+	   db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_4")        	  
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_4") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_4")) and db.actor:object("zat_spec_anomaly_scanner_4") then     
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_4")        	  
+    end 
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_4") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_5")) then     
+       alife():create("zat_spec_anomaly_scanner_5",vector():set(272.490,11.985,-289.525),1431789,43) 
+	   db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_5")        	  
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_5") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_5")) and db.actor:object("zat_spec_anomaly_scanner_5") then     
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_5")        	  
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_5") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_6")) then     
+       alife():create("zat_spec_anomaly_scanner_6",vector():set(400.209,-0.202,439.740),1630730,242) 
+	   db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_6")        	  
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_6") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_6")) and db.actor:object("zat_spec_anomaly_scanner_6") then     
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_6")        	  
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_6") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_7")) then     
+       alife():create("zat_spec_anomaly_scanner_7",vector():set(-347.855,40.160,-383.796),259035,29)           
+	   db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_7")        	  
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_7") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_7")) and db.actor:object("zat_spec_anomaly_scanner_7") then     
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_7")        	  
+    end
+  end	
+end	

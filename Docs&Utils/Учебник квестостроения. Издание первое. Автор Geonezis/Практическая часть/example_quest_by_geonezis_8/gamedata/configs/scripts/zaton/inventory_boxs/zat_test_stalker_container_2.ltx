@@ -1,0 +1,15 @@
+[logic]
+active = ph_idle@retranslator_take
+
+[ph_idle@retranslator_take]
+nonscript_usable = false
+tips = st_take_the_quest_item
+on_use = ph_idle@retranslator_heavy %+zat_test_quest_item_2_used%
+on_info = {+zat_test_quest_complete} sr_idle@nil
+
+[ph_idle@retranslator_heavy]
+nonscript_usable = false
+tips = st_quest_item_is_used
+on_info = {+zat_test_quest_complete} sr_idle@nil
+
+[sr_idle@nil]

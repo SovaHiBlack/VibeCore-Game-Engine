@@ -1,0 +1,52 @@
+--/Квест Example
+function task_spec()
+local level_name=level.name()
+ if level_name=="zaton" then
+    if has_alife_info("zat_test_quest_begin") and not has_alife_info("zat_test_quest_spawn_items") then       
+	   alife():create("zat_test_stalker_container_1_spot",vector():set(210.996811,15.980440,480.381104),1323235,6)
+       alife():create("zat_test_stalker_container_2_spot",vector():set(267.914307,17.374102,483.001709),1424536,6)
+       alife():create("zat_test_stalker_container_3_spot",vector():set(305.260254,18.979174,532.515625),1484018,287)	  
+	   news_manager.send_tip(db.actor, "Для начала займи указанную точку", nil, nil, 14000)
+	   db.actor:give_info_portion("zat_test_quest_spawn_items")        	  
+    end
+	if has_alife_info("zat_test_quest_rest_main_come") and not has_alife_info("zat_test_quest_spawn_items_2") then     
+       local x1_cell=alife():create("quest_rukzak",vector():set(210.996811,15.980440,480.381104),1323235,6)
+              parse_table=utils.parse_spawns("zat_test_quest_item_info_1,af_medusa,wpn_ak74,stalker_outfit,wpn_pm")
+                for k,v in pairs(parse_table) do
+                  for i=1,v.prob do
+                  alife():create(v.section,vector(),0,0,x1_cell.id)
+                end
+       end
+	   local x2_cell=alife():create("quest_rukzak",vector():set(267.914307,17.374102,483.001709),1424536,6)
+              parse_table=utils.parse_spawns("zat_test_quest_item_info_2,af_ice,wpn_abakan,dolg_outfit,wpn_pm")
+                for k,v in pairs(parse_table) do
+                  for i=1,v.prob do
+                  alife():create(v.section,vector(),0,0,x2_cell.id)
+                end
+       end
+	   local x3_cell=alife():create("quest_rukzak",vector():set(305.260254,18.979174,532.515625),1484018,287)
+              parse_table=utils.parse_spawns("zat_test_quest_item_info_3,af_fire,wpn_lr300,svoboda_light_outfit,wpn_pm")
+                for k,v in pairs(parse_table) do
+                  for i=1,v.prob do
+                  alife():create(v.section,vector(),0,0,x3_cell.id)
+                end
+       end	   	  	  
+	   news_manager.send_tip(db.actor, "Чтобы выполнить тестовое задание необходимо исследовать все тайники.", nil, nil, 14000)
+	   db.actor:give_info_portion("zat_test_quest_spawn_items_2")        	  
+    end
+	if (not has_alife_info("zat_test_quest_item_1_used")) and has_alife_info("zat_test_quest_spawn_items_2") and db.actor:object("zat_test_quest_item_info_1") then     
+	   db.actor:give_info_portion("zat_test_quest_item_1_used")			  
+    end
+	if (not has_alife_info("zat_test_quest_item_2_used")) and has_alife_info("zat_test_quest_spawn_items_2") and db.actor:object("zat_test_quest_item_info_2") then     
+	   db.actor:give_info_portion("zat_test_quest_item_2_used")			  
+    end
+	if (not has_alife_info("zat_test_quest_item_3_used")) and has_alife_info("zat_test_quest_spawn_items_2") and db.actor:object("zat_test_quest_item_info_3") then     
+	   db.actor:give_info_portion("zat_test_quest_item_3_used")			  
+    end
+	if has_alife_info("zat_test_quest_item_1_used") and has_alife_info("zat_test_quest_item_2_used") and has_alife_info("zat_test_quest_item_3_used") and 
+	not has_alife_info("zat_test_quest_all_item_used") then
+	   db.actor:give_info_portion("zat_test_quest_all_item_used")
+	end
+ end
+end
+

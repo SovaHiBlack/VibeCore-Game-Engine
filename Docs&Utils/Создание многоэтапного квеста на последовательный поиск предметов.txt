@@ -1,0 +1,524 @@
+Урок
+
+Поставленная задача состоит в обучения принципам построения сложных многоходовых заданий на чистой игре Сталкер Зов Припяти. Будет показан процесс построения сложного диалога с ветвлением, последовательный спавн квестовых предметов через скрипт и собственно структура многоуровнего квеста.
+Задание следующее. Новиков просит ГГ принести для него разбросанные по локации сканеры аномалий. Квест будет построен таким образом что необходим исключительно поэтапный вариант его прохождения, то есть от одной точки к другой, без каких-либо вариантов. Получить один предмет раньше другого не будет предоставляться возможным.
+
+Необходимые для редактирования файлы:
+1. конфигурационные в (gamedata\configs\gameplay\)
+-character_desc_jupiter.xml
+-dialogs_jupiter.xml
+-info_jupiter.xml
+2. конфигурационные в (gamedata\configs\misc\)
+- tm_jupiter.ltx
+- quest_items.ltx
+- death_generic.ltx
+3. конфигурационные в (gamedata\configs\text\rus\)
+- st_dialogs_jupiter.xml
+- st_quests_jupiter.xml
+- st_items_quest.xml
+4. конфигурационные в (gamedata\configs\misc\trade\)
+- trade_generic.ltx
+5. скриптовый в (gamedata\scripts\)
+- dialogs_jupiter.script
+- ui_si.script
+- bind_stalker.script
+- new_tasks.script
+
+Рассмотрим структуру квестовых диалогов. Для этого откроем dialogs_jupiter.xmlи в самом низу добавим два диалога. Один активный при старте задания. Второй на завершение. В принципе можно было объединить их в один, но рассмотрим более легкий вариант. Однока при этом внесем разнообразие в процесс выдачи задания предоставив несколько вариантов его получения внутри диалога. Этот несколько освежит стандартные методы диалогостроения, когда все они делаются последовательными, без каких-либо вариантов.
+
+1- ый диалог:
+
+<dialog id="jup_b6_scientist_tech_quest_anomalies_scaner">           
+    <dont_has_info>jup_novikov_quest_zaton_scanner_start</dont_has_info>
+        <phrase_list>
+           <phrase id="0">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_0</text>
+                       <next>1</next>                       
+            </phrase>
+            <phrase id="1">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_1</text>
+                       <next>2</next>                       
+            </phrase>
+            <phrase id="2">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_2</text>
+                       <action>dialogs_jupiter.jup_b6_create_first_scaner</action>
+                       <next>3</next>                       
+            </phrase>
+            <phrase id="3">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_3</text>
+                       <next>4</next>        
+                       <next>5</next>
+                       <next>6</next>           
+            </phrase>          
+            <phrase id="4">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_4</text>
+                       <next>41</next>                       
+            </phrase>
+            <phrase id="41">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_41</text>
+                       <next>401</next>        
+                       <next>402</next>           
+                   </phrase>
+            <phrase id="401">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_401</text>
+                       <next>4011</next>                       
+                   </phrase>
+            <phrase id="4011">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_4011</text>
+                       <next>4012</next>                       
+                   </phrase>
+            <phrase id="4012">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_4012</text>
+                       <next>4013</next>
+                       <action>dialogs_jupiter.give_novikov_zaton_scaner_quest</action>                       
+                   </phrase>
+            <phrase id="4013">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_4013</text>
+                       <give_info>jup_novikov_quest_zaton_scanner_start</give_info>           
+                   </phrase>          
+            <phrase id="402">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_402</text>
+                       <next>4021</next>                       
+                   </phrase>
+            <phrase id="4021">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_4021</text>
+                       <next>4022</next>                       
+                   </phrase>
+            <phrase id="4022">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_4022</text>
+                       <next>4023</next>
+                       <action>dialogs_jupiter.give_novikov_zaton_scaner_quest</action>                       
+                   </phrase>
+            <phrase id="4023">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_4023</text>
+                       <give_info>jup_novikov_quest_zaton_scanner_start</give_info>           
+            </phrase>          
+            <phrase id="5">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_5</text>
+                       <next>51</next>                       
+            </phrase>
+            <phrase id="51">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_51</text>
+                       <next>52</next>                       
+            </phrase>
+            <phrase id="52">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_52</text>
+                       <next>53</next>                       
+            </phrase>
+            <phrase id="53">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_53</text>
+                       <action>dialogs_jupiter.jup_b6_to_actor_give_spez_outfit</action>
+                       <next>531</next>
+                       <next>532</next>                       
+                   </phrase>
+            <phrase id="531">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_531</text>
+                       <next>5312</next>                       
+                   </phrase>
+            <phrase id="5312">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_5312</text>
+                       <next>5313</next>
+                       <action>dialogs_jupiter.give_novikov_zaton_scaner_quest</action>           
+                   </phrase>
+            <phrase id="5313">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_5313</text>
+                       <give_info>jup_novikov_quest_zaton_scanner_start</give_info>           
+            </phrase>          
+            <phrase id="532">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_532</text>
+                       <next>5321</next>
+                       <action>dialogs_jupiter.give_novikov_zaton_scaner_quest</action>                       
+                   </phrase>
+            <phrase id="5321">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_5321</text>
+                       <give_info>jup_novikov_quest_zaton_scanner_start</give_info>           
+            </phrase>          
+            <phrase id="6">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_6</text>
+                       <next>61</next>                       
+            </phrase>                   
+            <phrase id="61">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_61</text>
+                       <next>611</next>                       
+            </phrase>
+            <phrase id="611">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_611</text>
+                       <action>dialogs_jupiter.give_novikov_zaton_scaner_quest</action>
+                       <next>6111</next>                       
+            </phrase>
+            <phrase id="6111">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_6111</text>
+                       <give_info>jup_novikov_quest_zaton_scanner_start</give_info>           
+            </phrase>          
+             </phrase_list>
+           </dialog>
+
+
+2-ой диалог:
+
+<dialog id="jup_b6_scientist_tech_quest_anomalies_scaner_end">
+               <has_info>jup_novikov_quest_zaton_scanner_have_6</has_info>
+               <dont_has_info>jup_novikov_quest_zaton_scanner_end</dont_has_info>
+        <precondition>dialogs_jupiter.actot_have_all_zaton_scaner</precondition>
+               <phrase_list>
+            <phrase id="0">
+                   <text>jup_b6_scientist_tech_quest_anomalies_scaner_end_0</text>
+                   <action>dialogs_jupiter.actot_to_novikov_give_zaton_scaner</action>
+                       <next>1</next>
+                   </phrase>
+                   <phrase id="1">
+                       <text>jup_b6_scientist_tech_quest_anomalies_scaner_end_1</text>
+                       <give_info>jup_novikov_quest_zaton_scanner_end</give_info>
+                   </phrase>                   
+               </phrase_list>
+           </dialog>
+
+
+Сразу же пропишем русскую транскрипцию в st_dialogs_jupiter.xmlдля того чтобы понимать о чем в диалоге идет речь :
+
+<string id="jup_b6_scientist_tech_quest_anomalies_scaner_0">
+         <text>Приветствую, хотел бы оказал вам максимально возможное содействие. Какого рода помощь тебе необходима?</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_1">
+         <text>В принципе есть одно небольшое дело, главное это твое желание работать.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_2">
+         <text>Я готов.Что нужно делать?</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_3">
+         <text>Прекрасно. Правда придется немного побегать. Мне необходимо получить кое-какие данные.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_4">
+         <text>Замеры? Необходимо будет устанавливать какие-нибудь сканеры?</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_41">
+         <text>Нет, устанавливать не придется. Их уже установили. Тебе же наоборот придется их собрать и доставить сюда, чтобы я смог получить с них результаты замеров.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_401">
+         <text>Что за сканеры-то? Аномальная активность?</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_4011">
+         <text>Обыкновенные сканеры аномалий. Их показатели результатов замеров будут мне необходимы для проведения настройки моего оборудования.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_4012">
+         <text>Все ясно. Придется взять научный комбез. Передавай координаты.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_4013">
+         <text>Уже загрузил. Комбез это хорошая тема. Обязательно возьми. И смотри не сварись в аномалиях.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_402">
+         <text>Кто их устанавливал и куда мне придется отправиться?</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_4021">
+         <text>Тебе то не все-равно, кто их размещал. Пару дней назад, сталкеры из Свободы - сойдет такой ответ? Не о том думаешь. Твоя задача отправиться на Затон, пробежаться по точкам и вернуться назад живым вместе со сканерами. Все ясно?</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_4022">
+         <text>Все. Передавай координаты.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_4023">
+         <text>Уже загрузил. Комбез научный только одень. И смотри не сварись в аномалиях.</text>
+        </string>        
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_5">
+         <text>А может еще что нужно?</text>
+        </string>        
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_51">
+         <text>Нет, хотя может быть потом я подберу для тебя работку. Но сначала ты должен будешь добыть результаты измерений с установленных на Затоне сканеров аномалий.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_52">
+         <text>Искать сканеры в аномалиях. Ха, веселая преспектива. Без специального научного костюма мне там долго не пролазить...</text>
+        </string>        
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_53">
+         <text>Намек понял. Вот держи ССП-99. Неплохой костюм, хотя и поношенный. Координаты сканеров я тебе загрузил.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_531">
+         <text>Хотя бы кровь с костюма отмыли? По-любому с трупака какого-нибудь своего ботанического дружка сняли...</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_5311">
+         <text>Ой, ну давай мне не заливай..Тоже мне брезгливый нашелся. У самого-то, чай не первой свежести костюмчик..</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_5312">
+         <text>Проехали Кулибин. Все, я отправляюсь за замерами...</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_5313">
+         <text>Поосторожнее там...</text>
+        </string>        
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_532">
+         <text>Все понял, отправляюсь.</text>
+        </string>        
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_5321">
+         <text>Поосторожнее там...</text>
+        </string>        
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_6">
+         <text>Хорошо, я сделаю то что нужно. Говори с чего начинать.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_61">
+         <text>Вот это деловой разговор, делового человека. Вообщем план таков. Сначала ты находишь на Затоне сканеры аномалий, установленные там нашими сподручными сталкерами. Координаты я тебе уже сбросил. Потом, я может быть посмотрю еще что для тебя..</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_611">
+         <text>Все ясно, Кулибин. Жди, я за твоими сканерами.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_6111">
+         <text>Поосторожнее там. В аномалиях не сгинь...</text>
+        </string>        
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_end_0">
+         <text>Вот все твои сканеры.</text>
+        </string>
+        <string id="jup_b6_scientist_tech_quest_anomalies_scaner_end_1">
+         <text>Отличная работа. Немедленно начинаю работу над обработкой результатов замеров. Новую работу получишь позже. А пока гуляй.</text>
+        </string>
+
+
+Теперь разберем структуру представленных диалогов:
+
+- Во втором диалоге нет ничего сложного: активен при наличие инфопоршня jup_novikov_quest_zaton_scanner_have_6, исчезает после выдачи jup_novikov_quest_zaton_scanner_end, имеет прекондишн actot_have_all_zaton_scanerкогда в инвенторе ГГ наличие всех квестовых предметов. содержит один акшион actot_to_novikov_give_zaton_scanerна передачу предметов заказчику.
+- первый диалог сложнее. основная особенность это вложенная тройная разветвленность, когда можно выбрав одну из трех веток получить один и тот же результат.
+- внутри каждой из веток также имеет место дополнительные ответвления.
+- старт задания происходит по выдачи акшиона give_novikov_zaton_scaner_questсопровождается также выдачей инфопоршня jup_novikov_quest_zaton_scanner_start
+- создание первого квестового предмета происходит также внутри диалога- акшион
+jup_b6_create_first_scaner
+- чисто для атмосферности происходит выдача ГГ костюма для выполнения задания при выборе одной из трех веток.
+это акшион jup_b6_to_actor_give_spez_outfit
+
+
+Объявим используемые инфопоршни в info_jupiter.xml. Добавим в конце файла код:
+
+<!--New Quests-->
+      <info_portion id="jup_novikov_quest_zaton_scanner_start"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_end"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_have_1"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_create_2"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_have_2"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_create_3"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_have_3"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_create_4"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_have_4"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_create_5"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_have_5"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_create_6"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_have_6"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_create_7"></info_portion>
+         <info_portion id="jup_novikov_quest_zaton_scanner_have_7"></info_portion>
+
+ 
+Добавим наши диалоги НПС (В данном случае Новикову) для этого в файл character_desc_jupiter.xmlв его профиль <specific_character id="jup_b6_scientist_tech" team_default="1">добавим строки диалогов
+
+.....
+<actor_dialog>jup_b6_scientist_tech_quest_anomalies_scaner</actor_dialog>
+<actor_dialog>jup_b6_scientist_tech_quest_anomalies_scaner_end</actor_dialog>
+.....
+
+
+С диалогами и инфопоршнями разобрались теперь добавим необходимые для выполнения квеста предметы.
+
+В файл quest_items.ltxпропишем семь секций предметов zat_spec_anomaly_scanner_№. Все предметы являются квестовыми- невозможна их продажа и выкладывание из инвентаря ГГ.
+
+[zat_spec_anomaly_scanner_1]:device_pda
+$spawn     = "quest_items\zat_spec_anomaly_scanner_1"
+description   = zat_spec_anomaly_scanner_1_descr
+inv_name   = zat_spec_anomaly_scanner_1_name
+visual    = dynamics\equipments\quest\scanner_anomaly.ogf
+inv_weight   = 2
+story_id    = zat_spec_anomaly_scanner_1
+can_trade   = false
+quest_item       = true
+inv_grid_width  = 1
+inv_grid_height  = 2
+inv_grid_x   = 10
+inv_grid_y   = 23
+
+
+В файл death_generic.ltxпропишем: (в данном случае также необязательно так как генерации в инвентаре НПС нет)
+
+.......
+zat_spec_anomaly_scanner_1 = true
+zat_spec_anomaly_scanner_2 = true
+zat_spec_anomaly_scanner_3 = true
+zat_spec_anomaly_scanner_4 = true
+zat_spec_anomaly_scanner_5 = true
+zat_spec_anomaly_scanner_6 = true
+zat_spec_anomaly_scanner_7 = true
+.....
+
+
+В файл ui_si.scriptв таблицу info_tableдобавим (для спавна, в принципе работать будет и без внесения в этот файл):
+
+........
+"zat_spec_anomaly_scanner_1"
+"zat_spec_anomaly_scanner_2"
+"zat_spec_anomaly_scanner_3"
+"zat_spec_anomaly_scanner_4"
+"zat_spec_anomaly_scanner_5"
+"zat_spec_anomaly_scanner_6"
+"zat_spec_anomaly_scanner_7"
+........
+
+
+В файл st_items_quest.xmlпропишем дескрипцию предметов.
+
+<string id="zat_spec_anomaly_scanner_1_name">
+       <text>«Сканер грави-химического симбионта»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_1_descr">
+       <text>«Специализированный сканер аномальной активности из серии 32.1351. Используется учеными для изучения процессов происходящих в грави-химическом симбионте»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_2_name">
+       <text>«Сканер химической аномалии»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_2_descr">
+       <text>«Специализированный сканер аномальной активности из серии 27.7724. Используется учеными для изучения процессов происходящих в химической аномалии»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_3_name">
+       <text>«Сканер гравитационной аномалии»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_3_descr">
+       <text>«Специализированный сканер аномальной активности из серии 78.9835. Используется учеными для изучения процессов происходящих в гравитационной аномалии»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_4_name">
+       <text>«Сканер термальной аномалии»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_4_descr">
+       <text>«Специализированный сканер аномальной активности из серии 47.3246. Используется учеными для изучения процессов происходящих в термальной аномалии»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_5_name">
+       <text>«Сканер пси-статической аномалии»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_5_descr">
+       <text>«Специализированный сканер аномальной активности из серии 06.8912. Используется учеными для изучения процессов происходящих в пси-статической аномалии»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_6_name">
+       <text>«Сканер термального симбионта»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_6_descr">
+       <text>«Специализированный сканер аномальной активности из серии 35.0205. Используется учеными для изучения процессов происходящих в термальном симбионте»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_7_name">
+       <text>«Сканер электро-статической аномалии»</text>
+      </string>
+      <string id="zat_spec_anomaly_scanner_7_descr">
+       <text>«Специализированный сканер аномальной активности из серии 03.1392. Используется учеными для изучения процессов происходящих в электро-статической аномалии»</text>
+      </string>
+
+
+В файле trade_generic.ltxпропишем торговлю. также нужно добавлять индивидуально во все остальные файлы конфигов торговли. (но не обязательно)
+
+.....
+zat_spec_anomaly_scanner_1          ;NO TRADE
+zat_spec_anomaly_scanner_2          ;NO TRADE
+zat_spec_anomaly_scanner_3          ;NO TRADE
+zat_spec_anomaly_scanner_4          ;NO TRADE
+zat_spec_anomaly_scanner_5          ;NO TRADE
+zat_spec_anomaly_scanner_6          ;NO TRADE
+zat_spec_anomaly_scanner_7          ;NO TRADE
+......
+
+
+С квестовыми предметами также разобрались, теперь необходимо разобраться со скриптами квеста. Собственно теперь мы и подходим к основной сути нашего урока, в этом этапе заключен его основной смысл.
+
+В файле dialogs_jupiter.scriptдобавим следующие функции:
+
+function jup_b6_create_first_scaner(first_speaker, second_speaker)
+       alife():create("zat_spec_anomaly_scanner_1",vector():set(-436.574,-6.527,170.169),116113,16)     
+end
+
+function jup_b6_to_actor_give_spez_outfit(first_speaker, second_speaker)
+       dialogs.relocate_item_section_to_actor(first_speaker, second_speaker, "scientific_outfit")
+end
+
+function give_novikov_zaton_scaner_quest()     
+        task_manager.get_task_manager():give_task("geonezis_jup_spec_scaner")        
+end
+
+function actot_to_novikov_give_zaton_scaner(first_speaker, second_speaker)
+       local items_table = {"zat_spec_anomaly_scanner_1","zat_spec_anomaly_scanner_2","zat_spec_anomaly_scanner_3","zat_spec_anomaly_scanner_4","zat_spec_anomaly_scann    er_5","zat_spec_anomaly_scanner_6","zat_spec_anomaly_scanner_7"}
+       for k,v in pairs(items_table) do
+          if db.actor:object(v) ~= nil then
+             dialogs.relocate_item_section_from_actor(first_speaker, second_speaker, v)       
+          end
+       end     
+end
+
+function actot_have_all_zaton_scaner(first_speaker, second_speaker)
+       return db.actor:object("zat_spec_anomaly_scanner_1")~=nil and db.actor:object("zat_spec_anomaly_scanner_2")~=nil and     
+       db.actor:object("zat_spec_anomaly_scanner_3")~=nil and db.actor:object("zat_spec_anomaly_scanner_4")~=nil and     
+       db.actor:object("zat_spec_anomaly_scanner_5")~=nil and db.actor:object("zat_spec_anomaly_scanner_6")~=nil and
+       db.actor:object("zat_spec_anomaly_scanner_7")~=nil        
+end
+
+
+коротко их поясним:
+- спавн первого квестового предмета
+- передача бронекостюма ГГ
+- выдача задания
+- передача всех квестовых предметов НПС
+- скрипт проверки наличия в инвенторе ГГ всех необходимых предметов
+
+Теперь создадим файл new_tasks.scriptи добавим в него следующий код одной основной функции task_spec():
+
+--/Квест:Сканеры аномалий
+function task_spec()
+local level_name=level.name()
+if level_name=="zaton" then
+    if has_alife_info("jup_novikov_quest_zaton_scanner_start") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_1")) and db.actor:object("zat_spec_anomaly_scanner_1") then    
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_1")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_1") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_2")) then    
+       alife():create("zat_spec_anomaly_scanner_2",vector():set(-304.058,12.450,-159.233),339472,21)
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_2")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_2") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_2")) and db.actor:object("zat_spec_anomaly_scanner_2") then    
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_2")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_2") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_3")) then    
+       alife():create("zat_spec_anomaly_scanner_3",vector():set(-68.024,1.398,-164.391),807200,235)        
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_3")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_3") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_3")) and db.actor:object("zat_spec_anomaly_scanner_3") then    
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_3")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_3") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_4")) then    
+       alife():create("zat_spec_anomaly_scanner_4",vector():set(10.842,8.966,-394.252),964903,8)
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_4")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_4") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_4")) and db.actor:object("zat_spec_anomaly_scanner_4") then    
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_4")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_4") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_5")) then    
+       alife():create("zat_spec_anomaly_scanner_5",vector():set(272.490,11.985,-289.525),1431789,43)
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_5")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_5") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_5")) and db.actor:object("zat_spec_anomaly_scanner_5") then    
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_5")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_5") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_6")) then    
+       alife():create("zat_spec_anomaly_scanner_6",vector():set(400.209,-0.202,439.740),1630730,242)
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_6")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_6") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_6")) and db.actor:object("zat_spec_anomaly_scanner_6") then    
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_6")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_have_6") and (not has_alife_info("jup_novikov_quest_zaton_scanner_create_7")) then    
+       alife():create("zat_spec_anomaly_scanner_7",vector():set(-347.855,40.160,-383.796),259035,29)          
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_create_7")              
+    end
+    if has_alife_info("jup_novikov_quest_zaton_scanner_create_7") and (not has_alife_info("jup_novikov_quest_zaton_scanner_have_7")) and db.actor:object("zat_spec_anomaly_scanner_7") then    
+       db.actor:give_info_portion("jup_novikov_quest_zaton_scanner_have_7")              
+    end
+  end    
+end
+
+
+Основная особенность скрипта это последовательный спавн квестовых предметов. Последующий будет создаваться только после того как был найден предыдущий. Также происходит выдача инфопоршней используемых в структуре самого квеста. Еще одна особенность это установка дополнительной проверки в зависимости от локации.
+
+Созданный нами скрипт необходимо обьявить в функции апдейта актора actor_binder:update(delta)в файле bind_stalker.script
+
+.....
+new_tasks.task_spec()
+.....
+
+
+Теперь собственно перейдем к созданию самого задания.
+Код секции квеста ([geonezis_jup_spec_scaner]) можно просмотреть в файле tm_jupiter.ltxв архиве с отработанным примером.
+Основные особенности это наличие двух кондишинов один на завершение задания, второй на его провал (в случае если сквад ученых бункера станет врагами по отношению к ГГ). По завершению задания будет повышена репутация у группировки экологов, а также выдана награда.
+Структура квеста последовательная. Одна секция тайтлов, дескрипшинов и меток заменаяет другую при получении соответсвующих им инфопоршней. Всего 7 таких этапов. Инфопоршни используемые в задании выдаются также последовательно. Определяемыми являются те которые обновляются при спавне (jup_novikov_quest_zaton_scanner_create_№), а не при взятии предмета.
+
+На этом урок завершен.

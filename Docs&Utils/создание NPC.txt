@@ -1,0 +1,689 @@
+С помощью ACDC декомпилируем all.spawn
+
+Получаем кучу файлов типа : alife_l01_escape , way_l01_escape и тд.
+
+Создадим нового непися на Кордоне. Открываем alife_l01_escape, и крутим в самый низ.
+
+Если у вас чистая игра и вы ничего не делали в Олл спавне то посленяя секция у вас будет под номером 869. Добавляем туда вот такой код(в конец):
+
+[870]
+; cse_abstract properties
+section_name = stalker
+name = noobik
+position = -172.21215820313,-19.941787719727,-161.09272766113
+direction = 0,0,0
+ 
+; cse_alife_trader_abstract properties
+money = 5000
+character_profile = esc_noobik
+ 
+; cse_alife_object properties
+game_vertex_id = 52
+distance = 0
+level_vertex_id = 76655
+object_flags = 0xffffffbf
+custom_data = <<END
+ 
+[logic]
+cfg = scripts\noobik_logic.ltx
+ 
+[smart_terrains]
+none = true
+END
+story_id = 10000
+ 
+; cse_visual properties
+visual_name = actors\soldier\soldier_beret_1
+ 
+; cse_alife_creature_abstract properties
+g_team = 0
+g_squad = 1
+g_group = 2
+health = 1
+dynamic_out_restrictions =
+dynamic_in_restrictions =
+ 
+upd:health = 1
+upd:timestamp = 0
+upd:creature_flags = 0
+upd:position = -172.21215820313,-19.941787719727,-161.09272766113
+upd:o_model = 0
+upd:o_torso = 0.028013030067086,0,0.9996075630188
+upd:g_team = 0
+upd:g_squad = 1
+upd:g_group = 2
+ 
+; cse_alife_monster_abstract properties
+ 
+upd:next_game_vertex_id = 65535
+upd:prev_game_vertex_id = 65535
+upd:distance_from_point = 0
+upd:distance_to_point = 0
+ 
+; cse_alife_human_abstract properties
+predicate5 = 1,2,2,1,2
+predicate4 = 0,1,1,1
+ 
+; cse_ph_skeleton properties
+ 
+upd:start_dialog =
+ 
+; se_stalker properties
+
+Разъясню некоторые пункты, чтобы в след. раз не пришлось прибегать к тутору.
+
+section_name = stalker -//это для игры тут пишется к примеру если ето у тебя сталкера или бандюки то должно быть section_name = stalker
+name = noobik -//пишем что хотим
+position = -172.21215820313,-19.941787719727,-161.09272766113 -//позиция
+direction = 0,0,0 -// направление взгляда(можно писать всегда нули)
+ 
+ 
+; cse_alife_trader_abstract properties
+money = 5000 -//его бабло
+character_profile = esc_noobik -//ссылка на профиль в character_desc_локация(раз создаем в алайф эскейп значит и профиль будет искатсья в чарактер_деск_ескейп)
+ 
+ 
+; cse_alife_object properties
+game_vertex_id = 52 -// гейм вертекс
+distance = 0
+level_vertex_id = 76655 -//левел вертекс
+object_flags = 0xffffffbf
+custom_data = <<END
+ 
+ 
+[logic]
+cfg = scripts\noobik_logic.ltx -// ссылка на логику
+ 
+ 
+; cse[smart_terrains]
+none = true
+END
+story_id = 10000 -//его стори айди
+ 
+; cse_visual properties
+visual_name = actors\soldier\soldier_beret_1 -// его визуал
+ 
+ 
+upd:health = 1
+upd:timestamp = 0
+upd:creature_flags = 0
+upd:position = -172.21215820313,-19.941787719727,-161.09272766113 -//опять пишем позицию
+upd:o_model = 0
+upd:o_torso = 0.028013030067086,0,0.9996075630188
+upd:g_team = 0
+upd:g_squad = 1
+upd:g_group = 2
+ 
+ 
+upd:next_game_vertex_id = 65535-//честно не знаю что это, я всегда пишу эти цифры
+upd:prev_game_vertex_id = 65535-//не знаю, но пишем всегда это
+upd:distance_from_point = 0
+upd:distance_to_point = 0
+
+Компилируем, получаем файл all.spawn.new , копируем его в геймдату/спавнс и переименовываем просто в олл спавн. Это еще не все!
+
+еперь
+
+открываем файл character_desc_escape
+
+перед профилем волка вставляем это:
+
+<!---------------------------------------esc_noobik----------------------------------------------------->
+<specific_character id="esc_noobik" team_default = "1">
+<name>Нубик</name>
+<icon>ui_npc_u_stalker_neytral_balon_1</icon>
+<bio>esc_noobik</bio>
+ 
+<class>esc_noobik</class>
+<community>stalker</community> <terrain_sect>stalker_terrain</terrain_sect>
+ 
+<rank>434</rank>
+<reputation>5</reputation>
+<money min="600" max="2000" infinitive="0"/>
+ 
+<snd_config>characters_voice\human_01\stalker\</snd_config>
+<crouch_type>-1</crouch_type>
+ 
+<visual>actors\soldier\soldier_beret_1</visual>
+<supplies>
+[spawn] \n
+wpn_pm \n
+ammo_9x18_fmj = 1 \n
+wpn_ak74u \n
+ammo_5.45x39_fmj \n
+</supplies>
+ 
+#include "gameplay\character_criticals_4.xml"
+ 
+</specific_character>
+
+у нас будет чел с визуалом военного, иконкой волка, и голосом обычного сталкера
+
+
+теперь создаем файл логики, в папке config/scripts создаем файл noobik_logic.ltx и пишем туды:
+
+[logic]
+active = remark1
+danger = danger_ignore
+ 
+[danger_ignore]
+ignore_distance = 5
+ 
+[remark1]
+no_move = true
+
+все, он никуда не уйдет пока на него не нападут = )
+
+Теперь открываем файл game_story_ids
+
+и в самый низ вписываем: 10000 = "esc_noobik"
+
+теперь открываем файл npc_profile вставляем сие:
+
+<character id="esc_noobik">
+<class>esc_noobik</class>
+<specific_character>esc_noobik</specific_character>
+</character>
+
+Все, мы на финишной прямой! Открываем файл spawn_sections
+
+и в писываем:
+
+[esc_noobik]:stalker
+$spawn = "respawn\esc_noobik"
+character_profile = esc_noobik
+spec_rank = novice
+community = stalker
+
+Все, все готово! Начинаем новую игру, и видем сталкера с именем Нубик = )
+[править]
+Послесловие
+
+Ну вот, если вы все сделали правильно, все будет работать. Это был тутор по созданию нового непися с нуля, тобишь не имея его Нигде прописаным. Спасибо Николай ФеНиКс, Futura за помощь в находке метода = )
+
+
+Автор статьи - stalkers-life
+Получено с http://stalkerin.gameru.net/wiki/index.php/All.spawn_-_%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5_NPC
+
+Категория: Скрипты
+
+Удаление НПС
+
+function delete_npc()
+    for a=10,65635,1 do
+    local obj=alife():object(a)
+        if obj and string.find(obj:name(),"Название нпс") then
+        alife():release(obj,true)
+        end
+    end
+end
+
+Вот так проще
+function dell_Вася()
+local se_obj = alife():object("Вася")
+if se_obj then
+alife():release(se_obj, true)
+end
+end
+
+Создание респавнера
+
+[2130]
+; cse_abstract properties
+section_name = respawn
+name = gar_bandit_respawn_1
+position = -255.842391967773,0.402019500732422,-16.2054500579834
+direction = -0.020167512819171,3.69857480109204e-005,0.00183404912240803
+
+; cse_alife_object properties
+game_vertex_id = 309
+distance = 9.09999942779541
+level_vertex_id = 7422
+object_flags = 0xffffff3e
+custom_data = <<END
+[respawn]
+conditions = 0
+respawn_section = gar_bandit_respawn_1,3,gar_bandit_respawn_2,2 имена секций из файла spawn_sections.ltx
+;max_count = 12
+;min_count = 5
+max_spawn = 2
+idle_spawn = medium
+END
+
+; cse_shape properties
+shapes = shape0
+shape0:type = sphere
+shape0:offset = 0,0,0
+shape0:radius = 1
+
+; cse_alife_space_restrictor properties
+restrictor_type = 0
+
+; se_respawn properties
+
+Создание Снайпера
+
+*1
+Для начала создадим профиль!
+Откроем фаил character_****.xml
+и создаем там новый профиль
+Пример:
+<specific_character id="название_секции" team_default = "1">
+<name>GENERATE_NAME_stalker</name>
+<icon>иконка</icon>
+<map_icon x="1" y="0"></map_icon>
+<bio>Опытный сталкер. Детальная информация отсутствует.</bio>
+
+<class>класс</class>
+<community>группировка</community> <terrain_sect>stalker_terrain</terrain_sect>
+<snd_config>characters_voice\human_01\папка с названием группировки\</snd_config>
+
+<rank>цифры от 0 до 900</rank>
+<reputation>цифры от 0 до 1000</reputation>
+
+<visual>путь до модели"визуала"</visual>
+<supplies>
+[spawn] \n
+оружие \n
+патроны к этому оружию = 5 \n
+</supplies>
+#include "gameplay\character_criticals_4.xml"
+#include "gameplay\character_dialogs.xml"
+</specific_character>
+
+*2
+Теперь нужно прописать класс нашего НПС в npc_profile.xml
+Пример:
+<character id="название_секции из character_****.xml">
+<class>класс прописанный вами ранее</class>
+<specific_character>название_секции из character_****.xml</specific_character>
+</character>
+
+*3
+Теперь зарегистрируем Нашего НПС в spawn_section.ltx
+Пример:
+[секция спавна(название пишите сами)]:stalker
+$spawn = "respawn\секция спавна"
+character_profile = название_секции из character_****.xml
+spec_rank = regular ;это ранг непеся оставляйте как есть ,особой роли не играет
+community = группировка которую вы приписали этому (название_секции из character_****.xml)
+custom_data = scripts\sniper_addon\sniper_addon_***_logic.ltx;*** - если группировка НПС нейтральна к вам или дружелюбна ,то friend , в противном случае enemy
+
+*4
+Потом открываем xr_conditions.script
+и добавляем вот такую функцию
+function is_sniper_enemy(enemy, object)
+return enemy:id() ~= db.actor:id()
+end
+PS:Если нет такого фаила ,то возьмите из оригинальной Игры!
+
+*5
+Теперь осталось Заспавнить Нашего НПСа
+PS:Тем кто делает это впервые ,прочитайте дальше :),а если сталкивались ,всё равно читайте :)
+
+*5.1
+Для Начала нам нужно снять координаты того места Где появится наш Снайпер.
+Для этого открываем ui_main_menu.script
+находим вот примерно такое
+if dik == DIK_keys.DIK_Q then
+self:OnMessageQuitWin()
+end
+и делаем так :
+if dik == DIK_keys.DIK_Q then
+self:OnMessageQuitWin()
+elseif dik==DIK_keys.DIK_W then
+self:position_info()
+end
+И в конец фаила.В Самый Конец!!!
+function main_menu:position_info()
+local a = db.actor:position()
+local vid = db.actor:level_vertex_id()
+local gvid = db.actor:game_vertex_id()
+local text = "GPS:\\nX= "..a.x.."\\nY= "..a.y.."\\nZ= "..a.z.."\\nlevel_vertex= "..vid.."\\ngame_vertex_id= "..gvid
+news_manager.send_tip(db.actor, text, nil, nil, 30000)
+end
+Сохраняем!!!
+*5.2
+Заходим в игру ,добегаем до места где бы хотели чтобы сидел снайпер,выходим в Меню и в меню жмём на W , потом возвращаемся в игру
+И Делаем скриншот (F12)
+*5.3
+Далее создаём скрипт спавна
+(создаётся с помощью блокнота или Notepad++)
+Например sniper_add.script
+В нём будем писать функции!
+function start_add_spawn()--\\*Это "список".Сюда будем вписывать вызов всех функции спавна
+--\\*Сюда вписываем название ваших функций
+--пример:
+spawn_sniper_one()
+end
+
+function название_латиницей()--\\spawn_sniper_one()
+local x= смотрим скриншот и переписываем сюда x
+local y= смотрим скриншот и переписываем сюда y
+local z= смотрим скриншот и переписываем сюда z
+local level_vertex= смотрим скриншот и переписываем сюда level_vertex
+local game_vertex_id= смотрим скриншот и переписываем сюда game_vertex_id
+alife():create("тут название вашей из spawn_section.ltx",vector():set(x,y,z),level_vertex,game_vertex_id)
+end
+
+function save_variable(variable_name, value)
+xr_logic.pstor_store(db.actor, variable_name, value)
+end
+function load_variable(variable_name, value_if_not_found)
+return xr_logic.pstor_retrieve(db.actor, variable_name, value_if_not_found)
+end
+
+*5.4
+Когда вписали всех наших Снайперов и все функции спавна и внесли их в "список",то добавляем вызов нашей функции в bind_stalker.script
+
+в функцию actor_binder:update(delta)
+перед последнем end'ом этой функции
+добавляем
+if sniper_add.load_variable("spawn_sniper",false)==false then
+sniper_add.start_add_spawn()
+sniper_add.save_variable("spawn_sniper",true)
+end
+
+Сохраняем!
+
+*6
+Теперь работаем с логикой.
+в папке configs/scripts создаём папку с sniper_addon , открываем её
+*6.1
+Создаём два фаила
+sniper_addon_friend_logic.ltx и sniper_addon_enemy_logic.ltx
+*6.2
+открываем sniper_addon_friend_logic.ltx
+и вписываем туда:
+;SNIPER ADDON
+;Меченый(Стрелок)
+[logic]
+active = remark@search
+
+[remark@fire]
+combat_ignore_cond = {!is_sniper_enemy}
+radius = 0
+anim = hide
+on_info = {=health_le(0.5)} remark@search
+wounded = wounded@work
+sniper = true
+
+[remark@search]
+combat_ignore_cond = true
+combat_ignore_keep_when_attacked = false
+anim = hide
+target = actor
+on_info = {=see_enemy} remark@fire
+wounded = wounded@work
+[smart_terrains]
+none = true
+[wounded@work]
+hp_state = 0|wounded_heavy@help_heavy
+hp_state_see = 0|wounded_heavy@help_heavy
+hp_victim = 0|nil
+hp_fight = 0|false
+hp_cover = 0|false
+
+Сохраняем этот фаил и открываем второй
+и вставляем туда
+;SNIPER ADDON
+;Меченый(Стрелок)
+[logic]
+active = remark@search
+
+[remark@fire]
+combat_ignore_cond = {!is_enemy_actor}
+radius = 0
+anim = hide
+on_info = {=health_le(0.5)} remark@search
+wounded = wounded@work
+sniper = true
+[smart_terrains]
+none = true
+[remark@search]
+combat_ignore_cond = true
+combat_ignore_keep_when_attacked = false
+anim = hide
+target = actor
+on_info = {=see_actor} remark@fire
+wounded = wounded@work
+
+[wounded@work]
+hp_state = 0|wounded_heavy@help_heavy
+hp_state_see = 0|wounded_heavy@help_heavy
+hp_victim = 0|nil
+hp_fight = 0|false
+hp_cover = 0|false
+
+-----------Вот простенький пример, статичного НПС, который стоит на своём месте и никуда не дёргается (только на выброс реагирует, но потом возвращается на место):----------------------------------------
+
+[smart_terrains]
+none = true
+
+[logic]
+active = camper@demon
+combat_ignore = combat_ignore
+
+[camper@demon]
+path_walk = demon_walk
+path_look = demon_look
+meet = meet@demon
+danger = danger_condition@demon
+
+[danger_condition@demon]
+ignore_distance = 0
+ignore_distance_corpse = 0
+
+[meet@demon]
+use = true
+use_wpn = true
+meet_talk_enabled = true
+
+"way_dead_city.ltx"
+
+[demon_look]
+points = p0
+p0:name = wp00
+p0:flags = 0x1
+p0:position = -14.6759996414185,7.38600015640259,97.9469985961914
+p0:game_vertex_id = 3061
+p0:level_vertex_id = 340857
+
+[demon_walk]
+points = p0
+p0:name = wp00
+p0:flags = 0x1
+p0:position = -12.9440002441406,7.38600015640259,95.0419998168945
+p0:game_vertex_id = 3061
+p0:level_vertex_id = 343200
+
+path_walk - это точка, куда НПС приходит после своего спавна. Данная точка может совпадать с точкой спавна. В этом случае НПС заспавнится в точке своего назначения. А можно разнести точку спавна НПС и точку path_walk. Тогда НПС после своего спавна придёт в точку path_walk и в ней и останется потом.
+path_look - это точка в которую напрвлен взгляд НПС.
+Если нужен патруль, чтобы ходил между двух точек, то вот пример простенькой логики для постового:
+
+"Логика патруля"
+
+[smart_terrains]
+none = true
+
+[logic]
+active = walker@demon_ohr3
+
+[walker@demon_ohr3]
+path_walk = demon_ohr3_walk
+path_look = demon_ohr3_look
+danger = danger_condition@demon_ohr3
+
+[danger_condition@demon_ohr3]
+ignore_distance = 0
+
+Вся разница в том, что в асдс прописаны две связанных точки пути walk и две точки look. Вот так:
+"Пути для патруля"
+
+[demon_ohr3_look]
+points = p0,p1
+p0:name = wp00
+p0:flags = 0x1
+p0:position = -54.443000793457,1.25100004673004,100.443000793457
+p0:game_vertex_id = 3061
+p0:level_vertex_id = 293842
+
+p1:name = wp01
+p1:flags = 0x2
+p1:position = -27.3939990997314,1.25100004673004,69.2630004882813
+p1:game_vertex_id = 3065
+p1:level_vertex_id = 326060
+
+[demon_ohr3_walk]
+points = p0,p1
+p0:name = wp00
+p0:flags = 0x1
+p0:position = -27.3939990997314,1.25100004673004,69.2630004882813
+p0:game_vertex_id = 3065
+p0:level_vertex_id = 326060
+p0:links = p1(1)
+
+p1:name = wp01
+p1:flags = 0x2
+p1:position = -54.443000793457,1.25100004673004,100.443000793457
+p1:game_vertex_id = 3061
+p1:level_vertex_id = 293842
+p1:links = p0(1)
+
+При такой логике, патрульный идёт в первую точку walk wp00, останавливается ненадолго и смотрит в "привязанную" к этой точке, с помощью flags, точку look и потом тоже самое во второй точке. Так и ходит бесконечно от точки к точке.
+
+Ремарк бесусловно отличная схема, только не надо под ремаркой оставлять НПС. Если нужно вставить ремарку, чтобы, например, отыграть какую-нибудь анимацию или ещё что, то пожалуйста вставляйте, только потом опять надо перевести НПС под схему, например, walker.
+Вот простой пример с включённой схемой [remark] в общую схему.
+
+"Пример"
+
+[smart_terrains]
+none = true
+
+[dont_spawn_loot]
+
+[logic]
+active = walker@postovoy
+danger = danger_condition@postovoy
+
+[walker@postovoy] --тут НПС стоит на месте, ждёт ГГ
+path_walk = postovoy_walk
+path_look = postovoy_look
+meet = meet
+danger = danger_condition@postovoy
+on_info = {+skit_start_dialog_done} walker@postovoy1 --тут поговорили с этим НПС и после получения поршня, он бежит в назначенное место, сопровождая актёра.
+
+[walker@postovoy1] --бежит.
+path_walk = postovoy_walk1 --тут несколько точек пути прописано - маршрут следования
+path_look = postovoy_look1
+meet = no_meet --пока бежит, с ним поговорить не получится.
+def_state_moving1 = run
+def_state_moving2 = run
+def_state_moving3 = run
+danger = danger_condition@postovoy
+on_info = {+skit_prishli} remark@postovoy --как добежал до точки, остановился и перешёл под ремарк
+
+[remark@postovoy] --вот он ремарк №1, под которым НПС стоит временно на месте и с ним можно говорить.
+anim = guard
+target = actor
+meet = meet --можно говорить
+danger = danger_condition@postovoy
+on_info = {+postovoy_first_dialog_done} walker@postovoy2 --после разговора, по факту получения поршня, НПС снова переходит в схему волкера и уходит на первую точку.
+
+[walker@postovoy2] --возвращается на первую точку
+path_walk = postovoy_walk2 --тут несколько точек пути, таких же, как и postovoy_walk1, но идущих в обратном порядке от маршрута postovoy_walk1
+path_look = postovoy_look2
+meet = no_meet --снова, пока бежит, с ним не поговорить
+def_state_moving1 = run
+def_state_moving2 = run
+def_state_moving3 = run
+danger = danger_condition@postovoy
+on_info = {+postovoy_mesto} remark@postovoy1 --как добежал, то перешёл под вторую ремарку, под которой отыграется анимация для НПС - "смотреть в бинокль".
+
+[remark@postovoy1]
+anim = binocular --смотрит в бинокль
+target = actor
+meet = meet
+danger = danger_condition@postovoy
+on_timer = 10000 | walker@postovoy3 --через десять секунд переходит в первоначальное (исходное) стостояние валкера, стоящего на месте (в данном случае он постовой).
+
+[walker@postovoy3] --вот в этом состоянии он и остаётся стоять на месте, так как точка пути postovoy_walk3 совпадает с последней точкой пути postovoy_walk2
+path_walk = postovoy_walk3
+path_look = postovoy_look3
+meet = meet
+danger = danger_condition@postovoy
+
+[danger_condition@postovoy]
+ignore_distance = 0
+ignore_distance_corpse = 0
+
+[meet]
+use = true
+use_wpn = true
+meet_talk_enabled = true
+
+qwqwqw ,
+Это можно легко сделать в точках пути в аллспавне.
+В нужной точке look, вставляешь анимацию. Пример:
+[lesnik_look]
+points = p0,p1,p2
+p0:name = wp00|a=binocular
+p0:flags = 0x1
+p0:position = -165.067993164063,1.29299998283386,-54.8950004577637
+p0:game_vertex_id = 3033
+p0:level_vertex_id = 171004
+Вот, он после того, как придёт в первую точку, посмотрит в бинокль, потом пойдёт лальше по своему пути. Если и в следующей точке look назначить анимацию "смотреть в бинокль", то и там он посмотрит в бинокль и пойдёт к следующей точке. Если точек walk и look всего две и они чётко связаны через flags, то патрульный будет ходить от точки к точке и в каждой точке будет останавливаться и смотреть в Бинокль. Главное, чётко назначить связи, между собой точек walk (через link) и привязку через flags точек look к точкам walk. Там, главное, чтобы "имена" flags совпадали по тем точкам, в которые НПС приходит (walk) и куда должен смотреть (look). Имеется ввиду вот это:
+p0:flags = 0x1, затем, p3:flags = 0x2 и так далее. Точек walk может быть много, а точек look может быть всего две или три, например. ВОт и связи через флажки (flags) должны соответствовать чётко, не важно, это первая точка пути walk и первая точка look, или десятая точка walk и вторая точка look, главное, чтобы соответствовали флажки.
+
+На самом деле ремарки в большой логике трудны для переваривания smile.gif
+"==="
+[remark@postovoy] --вот он ремарк №1, под которым НПС стоит временно на месте и с ним можно говорить.
+anim = guard
+target = actor
+meet = meet --можно говорить
+danger = danger_condition@postovoy
+on_info = {+postovoy_first_dialog_done} walker@postovoy2 --после разговора, по факту получения поршня, НПС снова переходит в схему волкера и уходит на первую точку
+
+тут всё ок, но для меньшей нагрузки намного проще и полезнее сделать простой второй валк с луком и с разрешением диалога, если Вы не подразумеваете остановку непися в той точке, в которой он получил поршен и дачу target. Анимку же можно отыграть и в любом луке - любую. Если же в ремарке - лучше сразу указать отсутствие эмоций на происходящее до вхождения актора в радиус диалога, иначе он при первом испуге сорвётся в комбат даже при нулевом дейнджере... Кроме того - есть опасения, что при повторном вхождении ГГ в онлайн к этому неписю, несмотря на прописанную логику он снова бросится в первый валк...
+
+
+Вот пример (так стоят на месте некоторые НПС в "Тайных Тропах" и никуда не уходят ни при каких обстоятельствах, так как принадлежат к комьюнити "stranger" или "trader"):
+
+"Пример"
+
+[smart_terrains]
+none = true
+
+[dont_spawn_loot]
+
+[logic]
+active = remark
+trade = misc\trade_lektor.ltx --это, если торговец
+combat_ignore = combat_ignore
+
+[remark]
+anim = probe_2 --ну, это для примера, крутит в руках прибор, если есть, а если нет, то оружие своё рассматривает.
+target = actor
+combat_ignore_cond = always
+meet = meet
+
+[meet]
+meet_state = 10|guard@wait
+meet_state_wpn = 10|backoff@threat_weap
+victim = 10|actor
+victim_wpn = 10|actor
+use = true
+use_wpn = false
+syndata = backoff@threat_weap
+
+[combat_ignore]
+combat_ignore_cond = always
+
+Но есть ещё выбросы, от которых тоже легко отстраниться, зарегистрировав отдельно взятого персонажа, или же целую группировку в исключения в файле: blowout_scheme.script
+Вот тут:
+function bind_scheme(npc,storage)
+local evid_wounded=xr_evaluators_id.sidor_wounded_base
+local monolith=npc:character_community()=="monolith"
+local zombi=npc:character_community()=="zombied" or npc:character_community()=="trader" or npc:character_community()=="stranger" or npc:character_community()=="arena_enemy" or npc:name()=="mil_stalker0012" or npc:name()=="yantar_ecolog_general" or -- сумашедший на милитари и Сахаров
+npc:name()=="mil_freedom_member0021" -- Скрягу в зомби!
+Есть ещё масса способов оставить созданного скриптом НПС на месте.

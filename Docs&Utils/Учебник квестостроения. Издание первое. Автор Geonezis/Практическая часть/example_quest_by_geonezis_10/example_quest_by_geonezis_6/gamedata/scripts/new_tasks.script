@@ -1,0 +1,25 @@
+--/Квест Example
+function task_spec()
+local level_name=level.name()
+ if level_name=="zaton" then
+    if has_alife_info("zat_test_quest_find_to_open") and not has_alife_info("zat_test_quest_spawn_items") then     
+       local rnd_quest_items_1=math.random(1,2)	   
+	     if rnd_quest_items_1==1 then
+		   alife():create("zat_test_key_1",vector():set(369.470,-5.291,281.921),1579200,67)
+		   alife():create("zat_test_key_2",vector():set(368.114,-5.228,281.887),1577301,67)
+           news_manager.send_tip(db.actor, "Чтобы выполнить тестовое задание необходимо вскрыть заблокированный модуль. Для этого необходимо найти два ключа оставленные в тайниках сталкерами.", nil, nil, 14000)
+	       db.actor:give_info_portion("zat_test_quest_spawn_items")
+	     elseif rnd_quest_items_1==2 then
+		   alife():create("zat_test_key_1",vector():set(366.925,-5.202,281.718),1575412,67)
+		   alife():create("zat_test_key_2",vector():set(365.569,-5.450,281.175),1573410,67)		  
+		   news_manager.send_tip(db.actor, "Чтобы выполнить тестовое задание необходимо вскрыть заблокированный модуль. Для этого необходимо найти два ключа оставленные в тайниках сталкерами.", nil, nil, 14000)
+	       db.actor:give_info_portion("zat_test_quest_spawn_items")
+		 end         	 
+    end
+	if has_alife_info("zat_test_quest_complete") and not has_alife_info("zat_test_quest_tainik_give") then
+	   treasure_manager.get_treasure_manager():give_treasure("zat_hiding_place_56")
+	   db.actor:give_info_portion("zat_test_quest_tainik_give")
+	end
+ end
+end
+

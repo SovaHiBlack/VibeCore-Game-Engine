@@ -1,0 +1,313 @@
+Создание npc:
+
+Сначало делаем профиль нпс в character_desc_escape.xml по адресу gamedata\config\gameplay\
+В файле character_desc_escape.xml, в самом низу, перед тегом </xml> пишем профиль нового непися:
+
+    <specific_character id="stalker_portal_npc_test"> - Любой id (только не повторяющийся) желательно из 4 слов (так легче)
+
+    <name>Линхост</name> - Имя npc на русском яз для примеро мой ник (можно поставить GENERATE_NAME_stalker -ник произвольный)
+    <icon>ui_npc_dark_voron</icon> - иконка которая будет у npc при разговоре
+    <map_icon x="0" y="0"></map_icon>
+    <bio>sim_stalker_novice_bio</bio>
+
+    <class>stalker_portal_npc_01</class> -- класс респавна делайте так пишем ид только вместо последнего слова ставим 01
+    <community>stalker</community> - группировка нашего nps возьмем одиночка (stalker)
+    <money min="500000" max="500000" infinitive="1"></money> сколько денег у nps тег- infinitive="1" - говорит что бабло бесконечное
+
+    <rank>1000</rank> - ранк
+    <reputation>-553</reputation> - репутация
+
+    <visual>actors\novice\green_stalker_2</visual> - сюда пишется ссылка на модель тоесть облик например обычный новичок (<visual>actors\novice\green_stalker_2</visual>)
+    <snd_config>characters_voice\human_01\monolith\</snd_config> - тоже ссылка только на звук тоесть каким голосом он будет говорить
+    <crouch_type>-1</crouch_type>
+    <panic_treshold>0</panic_treshold>
+    <supplies>
+    [spawn] \n - спавним что хотим сейчас например у него будет в руках гаусс пушка
+    wpn_gauss \n
+    ammo_gauss \n
+
+    #include "gameplay\character_items.xml" \n
+    #include "gameplay\character_drugs.xml" \n
+    #include "gameplay\character_food.xml"
+    </supplies>
+
+    #include "gameplay\character_criticals_3.xml"
+
+    отсюда начинаются диалоги тут диалоги на квесты и т.д ( у нас обычный - npc типа раскажи как дела он скажет да норм и т.д)
+    <start_dialog>hello_dialog</start_dialog>
+    #include "gameplay\character_dialogs.xml"
+    </specific_character>
+
+
+
+Теперь что у нас должно получится в character_desc_escape.xml без объяснения :
+
+    Цитата<specific_character id="stalker_portal_npc_test">
+    <name>Линхост</name>
+    <icon>ui_npc_dark_voron</icon> -
+    <map_icon x="0" y="0"></map_icon>
+    <bio>sim_stalker_novice_bio</bio>
+
+    <class>stalker_portal_npc_01</class>
+    <community>stalker</community>
+    <money min="500000" max="500000" infinitive="1"></money>
+
+    <rank>1000</rank>
+    <reputation>-553</reputation>
+
+    <visual>actors\novice\green_stalker_2</visual>
+    <snd_config>characters_voice\human_01\monolith\</snd_config>
+    <crouch_type>-1</crouch_type>
+    <panic_treshold>0</panic_treshold>
+    <supplies>
+    [spawn] \n
+    wpn_gauss \n
+    ammo_gauss \n
+
+    #include "gameplay\character_items.xml" \n
+    #include "gameplay\character_drugs.xml" \n
+    #include "gameplay\character_food.xml"
+    </supplies>
+
+    #include "gameplay\character_criticals_3.xml"
+
+    <start_dialog>hello_dialog</start_dialog>
+    #include "gameplay\character_dialogs.xml"
+    </specific_character>
+
+
+
+Это уже рабочий вариант профиля вставляете в конце character_desc_escape.xml перед тегом </xml>
+
+
+Далее идем в npc_profile.xml, который находится там же где и character_desc_escape.xml
+Пишим в конце это
+
+    Цитата
+
+        Цитата<character id="stalker_portal_npc_test"> - тот же ид что и в профиле
+        <class>stalker_portal_npc_01</class> -- тот же класс что и в профиле
+        <specific_character>stalker_portal_npc_test</specific_character> -- ссылка на профиль опять пишем id профиля.
+        </character>
+
+
+
+Без объяснения:
+
+    Цитата<character id="stalker_portal_npc_test">
+    <class>stalker_portal_npc_01</class>
+    <specific_character>stalker_portal_npc_test</specific_character>
+    </character>
+
+
+
+Всё готово вставляем в конце перед тегом </xml>
+
+
+Теперь лезем в gamedata\config\creatures\spawn_sections.ltx и в конце пишем
+
+    Цитата[stalker_portal_npc_test]:stalker - в скобках пишем ip профиля
+    $spawn = "respawn\stalker_portal_npc_test" - пишем id
+    character_profile = stalker_portal_npc_test - пишем id
+    community = stalker - пишем группировку что и в профиле 
+
+
+
+Без объяснения:
+
+    Цитата[stalker_portal_npc_test]:stalker
+    $spawn = "respawn\stalker_portal_npc_test"
+    character_profile = stalker_portal_npc_test
+    community = stalker 
+
+
+
+Всё готово вставляем в конце
+
+Теперь all.spawn Чтобы распоковать используем утилиту ACDC от bardak'a для работы утилиты нужен пакет обновлений ActivePerl-5.10.0.1004-MSWin32-x86-287188 (найдете в поисковике) После установки Актив Перла открываем ACDC и в папку с ним кидаем all.spawn и жмем распаковка
+Далее открываем любой файл alife для примера alife_l01_escape и в конце пишем
+
+    Цитата[30000] - номер главное чтобы он не повторялся поэтому советую начинать свой отсчет от 30000 (следующий ваш nps будет с номером 30001)
+    ; cse_abstract properties
+    section_name = stalker
+    name = stalker_portal_npc_test - любое имя можно id
+    position = -215.67399597168,-20.403390884355,-151.03227233887 координаты с игры
+    direction = 0.0445535257458687,-0.000645029998850077,0.0144814234226942
+
+    ; cse_alife_trader_abstract properties
+    character_profile = stalker_portal_npc_test - пишем id
+
+    ; cse_alife_object properties
+    game_vertex_id = 61 - геймвертекс
+    distance = 0.0
+    level_vertex_id = 42599 - левелвертекс
+    object_flags = 0xfffffffb
+    custom_data = <<END
+    [logic] - тут пишем логику nps если ее стереть nps будет тупо бродить по карте поэтому забиваем файл где будет логика имя любое
+    cfg = scripts\portal_npc.ltx вот конфиг
+    [smart_terrains]
+    none = true - [smart_terrains] none = true - можно не писать
+
+    [spawn]
+    wpn_gauss - тот же спавн спавним что хотим
+    END
+    story_id = 9958 стори_ид для меток на карте - можно стереть
+
+    ; cse_visual properties
+    visual_name = actors\novice\green_stalker_2 тотже путь к модели (он тут не учитывается также как спавн но если надо значит надо - пишем что и в профиле)
+
+    ; cse_alife_creature_abstract properties
+    g_team = 0
+    g_squad = 0
+    g_group = 0
+    health = 2
+    dynamic_out_restrictions =
+    dynamic_in_restrictions =
+
+    upd:health = 2
+    upd:timestamp = 0
+    upd:creature_flags = 0
+    upd:position = -215.67399597168,-20.403390884355,-151.03227233887 пишем теже координаты что и в position
+    upd:o_model = 0
+    upd:o_torso = 0,0,0
+    upd:g_team = 0
+    upd:g_squad = 0
+    upd:g_group = 0
+
+    ; cse_alife_monster_abstract properties
+
+    upd:next_game_vertex_id = 65535
+    upd:prev_game_vertex_id = 65535
+    upd:distance_from_point = 0
+    upd:distance_to_point = 0
+
+    ; cse_alife_human_abstract properties
+    predicate5 = 2,2,1,2,0
+    predicate4 = 2,2,1,2
+
+    ; cse_ph_skeleton properties
+
+    upd:start_dialog =
+
+    ; se_stalker properties
+
+
+
+Без объянений:
+
+    Цитата
+    [30000]
+    ; cse_abstract properties
+    section_name = stalker
+    name = stalker_portal_npc_test
+    position = -215.67399597168,-20.403390884355,-151.03227233887
+    direction = 0.0445535257458687,-0.000645029998850077,0.0144814234226942
+
+    ; cse_alife_trader_abstract properties
+    character_profile = stalker_portal_npc_test
+
+    ; cse_alife_object properties
+    game_vertex_id = 61
+    distance = 0.0
+    level_vertex_id = 42599
+    object_flags = 0xfffffffb
+    custom_data = <<END
+    [logic]
+    cfg = scripts\portal_npc.ltx
+
+    [spawn]
+    wpn_gauss
+    END
+
+    ; cse_visual properties
+    visual_name = actors\novice\green_stalker_2
+
+    ; cse_alife_creature_abstract properties
+    g_team = 0
+    g_squad = 0
+    g_group = 0
+    health = 2
+    dynamic_out_restrictions =
+    dynamic_in_restrictions =
+
+    upd:health = 2
+    upd:timestamp = 0
+    upd:creature_flags = 0
+    upd:position = -215.67399597168,-20.403390884355,-151.03227233887
+    upd:o_model = 0
+    upd:o_torso = 0,0,0
+    upd:g_team = 0
+    upd:g_squad = 0
+    upd:g_group = 0
+
+    ; cse_alife_monster_abstract properties
+
+    upd:next_game_vertex_id = 65535
+    upd:prev_game_vertex_id = 65535
+    upd:distance_from_point = 0
+    upd:distance_to_point = 0
+
+    ; cse_alife_human_abstract properties
+    predicate5 = 2,2,1,2,0
+    predicate4 = 2,2,1,2
+
+    ; cse_ph_skeleton properties
+
+    upd:start_dialog =
+
+    ; se_stalker properties
+
+
+
+Готово вставляем в конце
+
+Теперь логика
+Создаем файл обычный текстовый только с разрешением ltx кидаем его по пути - gamedata\config\scripts\portal_npc.ltx (имя как в all.spawn) и пишем в нём логику логика бывает разной
+в начале всегда пишется
+[logic]
+active =
+после active = пишется преимущественная группа
+
+Настройки логики берем тут
+http://www.stalkerin.gameru.net/wiki/index.php/%D0%9D%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0_%D0%BB%D0%BE%D0%B3%D0%B8%D0%BA%D0%B8._%D0%A7%D0%B0%D1%81%D1%82%D1%8C_1
+
+
+для примера сделаем чтобы наш npc стоял на 1 месте никуда не ходил а привиде врага стрелял в него
+
+ищем логигу camper
+
+и исходя из нее пишем свою:
+
+    Цитата[logic]
+    active = camper
+
+    [camper]
+    path_walk = patrol_path - имя точки патрульного пути которые пишится в way_l01_escape т.к мы делаем стоячего на одном месте в way_l01_escape мы не чего не пишем
+    path_look = patrol_path - имя точки патрульного пути которые пишится в way_l01_escape
+    radius = 30 - радиус до врага например если враг подходит к npc ближе чем на 30 метров то npc открывает огонь (радиус любой в пределах разумного)
+    no_retreat = true - если делаем стоячего (как в нашем случае) то эта функция отключает хождения по точкам path_walk при атаке
+    shoot = always тип стрельбы ставьте always
+
+
+
+Готово
+Без объяснений:
+
+    Цитата
+    [logic]
+    active = camper
+
+    [camper]
+    path_walk = patrol_path
+    path_look = patrol_path
+    radius = 30
+    no_retreat = true
+    shoot = always
+
+
+Все это должно быть в файле portal_npc.ltx который должен быть по пути gamedata\config\scripts\portal_npc.ltx
+
+На этом пока все в папке с ACDC нажимаем запаковка там появится файл all.spawn.new его копируем в игру переменовываем в all.spawn ну естественно все файлы раскидываем по нужным папкам и тестируем!!
+Удачи
+
+P.S Все вопросы по спавну nps или как сделать логику чтобы nps патрулировал по точкам или сидел у костра и травил байки пишите здесь, а не мне в пм!

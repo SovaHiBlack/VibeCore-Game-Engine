@@ -1,0 +1,287 @@
+Урок
+
+Поставленная задача в данном уроке будет заключаться в обучении основным принципам создания среднего по сложности квеста в игре Сталкер Зов Припяти без использования каких-либо диалогов. Выдача задания будет осуществляться автоматически, в данном случае зададим ее при старте игры. Также будет показан прием добавления во внутреннею структуру основного задания нескольких дополнительных подквестов и объяснение применение рестриторов на всех поставленных этапах.
+
+Само задание следующее: При старте ГГ на ПДА придет сообщение о необходимости установки схронов. Осущесвляется выдача квеста. Необходимо забрать утерянные рюкзаки и заложить их в трех указанных точках. После этого задание автоматически завершается. Выдача награды не предусмотрена.
+
+Необходимые для редактирования файлы:
+
+1. конфигурационные в (gamedata\configs\gameplay\)
+-character_desc_jupiter.xml
+-info_zaton.xml
+2. конфигурационные в (gamedata\configs\misc\)
+- tm_jupiter.ltx
+- quest_items.ltx
+- devices.ltx
+- death_generic.ltx
+3. конфигурационные в (gamedata\configs\text\rus\)
+- st_quests_zaton.xml
+- st_items_quest.xml
+- ui_st_screen.xml
+4. конфигурационные в (gamedata\configs\misc\trade\)
+- trade_generic.ltx
+5. конфигурационные в (gamedata\configs\ui\)
+- game_tutorials.xml
+6. конфигурационные в (gamedata\configs\scripts\zaton\)
+- файлы логик рестрикторов
+7. скриптовый в (gamedata\scripts\)
+- ui_si.script
+- bind_stalker.script
+- new_tasks.script
+- xr_effects.script
+8. all.spawn. (gamedata\spawns\)
+- alife_zaton.ltx
+
+На первоначальном этапе определимся с квестовыми предметами. Всего их шесть. Три будут отвечать за айтем рюкзака до его закладки. Они будут являться потомками основного родительского класса device_pda. Другие три будут определены иным классом, им будет соответствовать установленная логика и они отвечают за рюкзаки после установки схрона. Пропишем секции их конфигов в файле quest_items.ltx (Здесь и далее буду приводить конфиг только одной секции, остальные задаются аналогично только с изменением числовых значений в имени).
+
+[zat_example_taynik_1_item]:device_pda
+$spawn     = "quest_items\zat_example_taynik_1_item"
+description   = zat_example_taynik_item_descr
+inv_name   = zat_example_taynik_item_name
+visual    = dynamics\devices\dev_rukzak\dev_rukzak.ogf
+inv_weight   = 2
+story_id    = zat_example_taynik_1_item
+can_trade   = false
+quest_item       = true
+inv_grid_width  = 2
+inv_grid_height  = 2
+inv_grid_x      = 0
+inv_grid_y      = 38
+..........
+[zat_example_taynik_1]:default_inventory_box
+custom_data         = scripts\zaton\inventory_boxs\zat_example_taynik_1.ltx
+..........
+
+Первый конфиг не содержит в себе прикрепленного файла в дополнительной секции и определяется как простой квестовый предмет, второй же содержит прикрепленный конфиг с логикой его zat_example_taynik_1.ltx
+Для определении секции zat_example_taynik_1 необходимо определить родительский класс
+default_inventory_box в файле devices.ltx
+
+[default_inventory_box]
+GroupControlSection    = spawn_group
+discovery_dependency    =
+$spawn    = "devices\default_inventory_box"
+class   = O_INVBOX
+cform   = skeleton
+visual   = dynamics\devices\dev_rukzak\dev_rukzak.ogf
+script_binding          = bind_physic_object.init
+radius                  = 3
+inv_grid_width  = 2
+inv_grid_height  = 2
+inv_grid_x  = 0
+inv_grid_y  = 38
+cost   = 3500
+can_take  = true
+inv_weight  = 1.14
+description  =              
+inv_name  =              
+inv_name_short  =
+
+В этой секции указываются основные параметры такие как основной класс, форма, визуал.
+Кроме того определим его основную логику в конфигурационном файле zat_example_taynik_1.ltx
+
+logic]
+active = ph_idle@nothing
+
+[ph_idle@nothing]
+nonscript_usable = true
+tips = st_taynik_check_descr
+
+
+Здесь указывается активная секция это ph_idle@nothing, а также ее содержание.
+Тайник после установки можно использовать, т.е. возможно его наполнение различными предметами, также при наведении на него будет активна надпись из секции st_taynik_check_descr
+
+Зарегистрируем конфиги первой секции предмета тайник zat_example_taynik_..._item.
+В файле death_generic.ltx пропишем код
+
+.....
+zat_example_taynik_1_item = true
+zat_example_taynik_2_item = true
+zat_example_taynik_3_item = true
+
+В файле ui_si.script добавим
+
+"zat_example_taynik_1_item",
+"zat_example_taynik_2_item",
+"zat_example_taynik_3_item",
+
+
+Обозначим секции, логику и работу рестрикторов необходимых для выполнения внутренних подквестов.
+
+В файле alife_zaton.ltx обозначим три секции
+
+[zaton_999999011]
+; cse_abstract properties
+section_name = space_restrictor
+name = zat_test_quest_restrictor_1
+position = 210.996811,15.980440,480.381104
+direction = 0,0.841602981090546,0
+
+; cse_alife_object properties
+game_vertex_id = 6
+distance = 0
+level_vertex_id = 1323235
+object_flags = 0xffffff3e
+custom_data = <<END
+
+[story_object]            
+story_id = zat_restr_1_id
+
+[logic]
+cfg = scripts\zaton\zat_restr_logic_1.ltx
+END
+
+; cse_shape properties
+shapes = shape0            
+shape0:type = box            
+shape0:axis_x = 4,0,0            
+shape0:axis_y = 0,3.13100147247314,0            
+shape0:axis_z = 0,0,2            
+shape0:offset = 0,0,0
+
+В секции указываются координаты и тип рестрикторов, их идентификатор, имя, тип и размер шейпа.
+
+В файле логики zat_restr_logic_1.ltx пропишем:
+
+[logic]            
+active = sr_idle@start            
+
+[sr_idle@start]            
+on_info  = {+zat_test_quest_rest_main_come =actor_in_zone(zat_test_quest_restrictor_1) =actor_has_item(zat_example_taynik_1_item)} sr_idle@tutorial %=run_tutorial(zat_test_quest_1_tutor)%            
+on_info2 = {+zat_test_quest_restr_1} sr_idle@nil            
+
+[sr_idle@tutorial]            
+on_info   = {+zat_test_quest_rest_main_come !actor_in_zone(zat_test_quest_restrictor_1)} sr_idle@start %=stop_tutorial%            
+on_info2 = {+zat_test_quest_restr_1} sr_idle@nil            
+on_info3 = {!has_active_tutorial} sr_idle@start            
+
+[sr_idle@nil]            
+
+Отметим особенности:
+Активная секция sr_idle@start переход на вторую происходит по достижению трех условий
+- наличие инфопоршня активности второго этапа основного задания (zat_test_quest_rest_main_come)
+- актор находиться в зоне действия рестриктора
+- наличие в его инвентаре zat_example_taynik_1_item
+При выполнении всех этих условий выполняется работа рестриктора определяемая в туториале zat_test_quest_1_tutor
+При получении инфопоршня zat_test_quest_restr_1 происходит переход в третью нулевую секцию логики рестриктора sr_idle@nil
+При выхода актора из зоны рестриктора его работа прекращается и логика переключается во второе состояние sr_idle@tutorial из которого она может снова перейти в первое или в третье.
+
+Объявим в файле game_tutorials.xml туторы выполняемые в работе рестрикторов
+
+<zat_test_quest_1_tutor>          
+              <global_wnd/>          
+                 <item>          
+                     <disabled_key>quit</disabled_key>          
+                     <length_sec/>          
+                     <action id="use" finalize="1">xr_effects.zat_test_quest_1</action>          
+                     <guard_key>use</guard_key>          
+                     <grab_input>0</grab_input>          
+                         <main_wnd>          
+                         <auto_static start_time="0" length_sec="5000" x="512" y="660" width="300" height="60" alignment="c" stretch="1"la_cyclic="1" la_texture="1" la_alpha="1">          
+                         <text font="graffiti22" r="225" g="225" b="250" a="255" align="c">zat_test_quest_tips</text>          
+                         </auto_static>          
+                         </main_wnd>          
+                 </item>          
+             </zat_test_quest_1_tutor>
+
+Основные параметры это функция скрипта обработчика действия xr_effects.zat_test_quest_1 и активная надпись из секции zat_test_quest_tips
+В файле xr_effects.scripts определим функции
+
+function zat_test_quest_1(actor, npc)          
+             if xr_conditions.actor_in_zone(actor, npc, {"zat_test_quest_restrictor_1"})          
+                then                
+                remove_item(actor, npc, {"zat_example_taynik_1_item"})             
+                alife():create("zat_example_taynik_1",vector():set(210.996811,15.980440,480.381104),1323235,6)
+                db.actor:give_info_portion("zat_test_quest_restr_1")             
+             end          
+end
+
+Опишем ее:
+- если выполнено условие нахождение актора в зоне рестриктора zat_test_quest_restrictor_1
+то происходит удаление из инвентаря ГГ айтема первого конфига тайника zat_example_taynik_1_item, создается по заданным координатам второй zat_example_taynik_1 и выдается инфопоршень zat_test_quest_restr_1
+
+Выдача задания будет происходит при старте ГГ одновременно с квестами основного сюжета. Для этого добавим инфопоршень выдачи и сам квест в секцию логики [sr_idle] оригинального рестриктор zat_b101_logic.ltx
+
+=give_task(geonezis_zat_test_example_task) +zat_test_quest_begin
+
+Выдача подквестов будет осуществлять в логике другого рестриктора zat_restr_logic_main.ltx Его секция прописывается в all.spawn по аналогии с предыдущими. Сама логика имеет следующий вид:
+
+[logic]       
+active = sr_idle@start       
+
+[sr_idle@start]
+on_info = {+zat_test_quest_begin -zat_test_quest_rest_main_come =actor_in_zone(zat_test_quest_restrictor_main)} %=give_task(geonezis_zat_test_example_task_1) =give_task(geonezis_zat_test_example_task_2) =give_task(geonezis_zat_test_example_task_3) +zat_test_quest_rest_main_come%
+on_info2 = {+zat_test_quest_rest_main_come} sr_idle@nil
+
+[sr_idle@nil]
+
+В активной секции при попадании актора в зону рестриктора происходит выдача внутренних подквестов и переход логики в нулевое состояние.
+
+Определим сам квест с подзаданиями:
+
+[geonezis_zat_test_example_task]      
+icon = ui_inGame2_Osobiy_zakaz      
+prior = 1      
+storyline = false      
+title = {+zat_test_quest_rest_main_come} zat_test_example_title1, {-zat_test_quest_rest_main_come} zat_test_example_title0      
+descr = {+zat_test_quest_rest_main_come} zat_test_example_text1, {-zat_test_quest_rest_main_come} zat_test_example_text0      
+target ={+zat_test_quest_rest_main_come} nil, {-zat_test_quest_rest_main_come} zat_restr_main_id         
+condlist_0 = {+zat_test_quest_complete} complete      
+on_complete = %=inc_faction_goodwill_to_actor(stalker:50)%
+
+Подквесты:
+
+[geonezis_zat_test_example_task_1]
+icon = ui_inGame2_Osobiy_zakaz
+prior = 1
+storyline = false
+title =  zat_test_example_1_title     
+descr =  zat_test_example_123_text     
+target = zat_restr_1_id
+condlist_0 = {+zat_test_quest_restr_1} complete
+on_complete = %=inc_faction_goodwill_to_actor(stalker:50)%
+
+Особенности:
+- При старте задания необходимо посетить зону основного рестриктора, устанавливается тагет на zat_restr_main_id. В момент посещения активируются подквесты, выдается инфопоршень zat_test_quest_rest_main_come, задание обновляется, его тагет уходит в nill. после взятия всех квестовых айтемов- необходимо завершение всех трех подквестов для получения инфопоршня zat_test_quest_complete
+
+Скриптовая функция которая отвечает за создание трех основных квестовых предметов и выдачу завершающего основное задание инфопоршня прописывается в файл new_tasks.script, и объявляется в апдейте актора файла bind_stalker.script
+
+new_tasks.task_spec()
+
+сама функция
+
+--/Квест Example
+function task_spec()
+local level_name=level.name()
+     if level_name=="zaton" then
+        if has_alife_info("zat_test_quest_begin") and not has_alife_info("zat_test_quest_spawn_items") then         
+           alife():create("zat_example_taynik_1_item",vector():set(248.498016,14.915686,484.567932),1391296,6)
+           alife():create("zat_example_taynik_2_item",vector():set(247.778076,14.872326,484.085999),1390040,6)
+           alife():create("zat_example_taynik_3_item",vector():set(247.055069,14.796996,483.116058),1388814,6)
+        news_manager.send_tip(db.actor, "Чтобы выполнить тестовое задание необходимо установить все тайники. Подбери рюкзаки оставленные сталкерами", nil, nil, 14000)
+        db.actor:give_info_portion("zat_test_quest_spawn_items")               
+        end
+     if has_alife_info("zat_test_quest_restr_1") and has_alife_info("zat_test_quest_restr_2") and has_alife_info("zat_test_quest_restr_3") and     
+     not has_alife_info("zat_test_quest_complete") then
+        db.actor:give_info_portion("zat_test_quest_complete")
+     end
+     end
+end
+
+Описание:
+При нахождении ГГ на локации Затон и наличии инфопоршня zat_test_quest_begin создаются квестовые айтемы и отправляется мессадж на пда ГГ.
+При завершении всех трех подквестов выдается инфопоршень zat_test_quest_complete завершения основного.
+ 
+Все инфопоршни необходимые нам пропишем в файле info_zaton.xml
+
+.....
+<info_portion id="zat_test_quest_restr_1"></info_portion>
+<info_portion id="zat_test_quest_restr_2"></info_portion>
+<info_portion id="zat_test_quest_restr_3"></info_portion>    
+<info_portion id="zat_test_quest_spawn_items"></info_portion>
+<info_portion id="zat_test_quest_begin"></info_portion>
+<info_portion id="zat_test_quest_complete"></info_portion>
+<info_portion id="zat_test_quest_rest_main_come"></info_portion>
+.....
+
+Всю текстовую транскрипцию определим в соответствующий xml-файлах. Квестовые айтемы тайников можно занести в файлы торговли.
+На этом урок завершен.
